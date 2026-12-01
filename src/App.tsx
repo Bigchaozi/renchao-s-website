@@ -12,42 +12,44 @@ import CursorGlow from './components/CursorGlow';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const withBase = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 const PROJECTS = [
   {
     id: 1,
     title: "Website案例合集",
     description: "高端奢品寐MINE品牌官网，结合Figma与Gemini大模型结合，定页面设计调性，基于现有Web端快速适配输出H5设计。某茶园管理系统门户页。德必旗下智慧园区管理系统。",
-    image: "/cover1-1.png",
+    image: withBase("cover1-1.png"),
     tags: ["Responsive Design", "Figma&Gemini"],
     color: "emerald",
-    downloadUrl: "/web-portfolio.zip"
+    downloadUrl: withBase("web-portfolio.zip")
   },
   {
     id: 2,
     title: "大数据可视化合集",
     description: "行业数字化解决方案设计包含高速公路设备、电力、隧道、数字化智慧运维管理系统等... 利用GPT、形成ascii码生成低保真原型布局参考，既梦做风格脑爆。",
-    image: "/cover2.png",
+    image: withBase("cover2.png"),
     tags: ["Big Data Visual", "GPT"],
     color: "purple",
-    downloadUrl: "/data-viz.zip"
+    downloadUrl: withBase("data-viz.zip")
   },
   {
     id: 3,
     title: "APP/小程序案例合集",
     description: "农业电商平台惠农网（B to C）移动端APP设计，桂林出行网（to C）移动端APP设计，MaaS智慧出行（to C）移动端APP设计。",
-    image: "/cover3.png",
+    image: withBase("cover3.png"),
     tags: ["App design", "Sketch"],
     color: "indigo",
-    downloadUrl: "/app-portfolio.zip"
+    downloadUrl: withBase("app-portfolio.zip")
   },
   {
     id: 4,
     title: "苏宁易购客户端 4.0 视觉规范",
     description: "参与定制苏宁易购客户端4.0视觉基础规范说明的编写，建立标准化组件库与设计模板，减少重复造轮子，设计效率提升 30% 以上，成为苏宁零售生态视觉体系的重要基础。",
-    image: "/cover4.png",
+    image: withBase("cover4.png"),
     tags: ["Design system", "Sketch"],
     color: "cyan",
-    downloadUrl: "/design-system.zip"
+    downloadUrl: withBase("design-system.zip")
   }
 ];
 
@@ -462,7 +464,7 @@ export default function App() {
                   <div className="glass-card p-4 rounded-3xl border border-white/20 shadow-2xl backdrop-blur-2xl">
                     <div className="w-48 h-48 rounded-2xl overflow-hidden bg-white p-2">
                       <img 
-                        src="/coverQRcode.png" 
+                        src={withBase("coverQRcode.png")} 
                         alt="WeChat QR Code" 
                         className="w-full h-full object-contain"
                         referrerPolicy="no-referrer"
