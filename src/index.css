@@ -1,70 +1,215 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+:root {
+  --bg: #0d0e0e;
+  --bg-pure: #000000;
+  --bg-showcase: #080808;
+  --story-outer: #ededeb;
+  --story-paper: #f5f5f2;
+  --story-ink: #111211;
+  --ink: #f1f1ed;
+  --muted: #858783;
+  --dim: #555753;
+  --line: rgba(255, 255, 255, 0.11);
+  --brand: #1677ff;
+  --brand-gradient: linear-gradient(90deg, #1677ff 0%, #ffffff 100%);
+  --font-primary: "Montserrat", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Script", cursive;
 }
 
-body {
-  background-color: #050505;
-  color: #fafafa;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-pure);
+    color: var(--ink);
+    font-family: var(--font-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-pure);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
 }
 
-.web3-grid {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+.font-hand {
+  font-family: var(--font-hand);
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.shell {
+  width: min(1160px, calc(100% - 40px));
+  margin-inline: auto;
 }
 
-.neon-glow {
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+@media (min-width: 1280px) {
+  .shell {
+    width: min(1200px, calc(100% - 160px));
+  }
 }
 
-.text-gradient-web3 {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
+.hero-headline-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #cfd3dc 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.liquid-glass {
+.hero-role-gradient {
+  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.45) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 32s linear infinite;
+}
+
+.marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 36s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track-left,
+.marquee-wrap:hover .marquee-track-right {
+  animation-play-state: paused;
+}
+
+/* Figma-style selection box + corner handles for Contact emphasis */
+.figma-selection-box {
+  position: relative;
+  display: inline-block;
+  background-color: var(--brand);
+  color: #ffffff;
+  padding: 0.04em 0.14em 0.08em;
+  line-height: 1;
+}
+
+.figma-selection-box::before,
+.figma-selection-box::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background-color: var(--brand);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+.figma-selection-box::before {
+  top: -7px;
+  left: -7px;
+}
+
+.figma-selection-box::after {
+  right: -7px;
+  bottom: -7px;
+}
+
+/* Asymmetrical speech-bubble pill */
+.say-hello-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 22px;
+  background-color: #f4f5f2;
+  color: #050606;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 18px 18px 18px 0;
+}
+
+/* Subtle falling footer meteor lines */
+@keyframes meteorFall {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.footer-meteor {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 130px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(38, 124, 255, 0.35) 55%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  animation: meteorFall 6.5s linear infinite;
+  pointer-events: none;
+}
+
+/* Diagonal glare sweep on hover for white-bordered project & tab cards */
+.glare-sweep {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-    0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
-.liquid-glass::before {
+.glare-sweep::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: -40%;
+  left: -140%;
+  width: 70%;
+  height: 180%;
   background: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.05) 30%,
-    transparent 50%
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 80%
   );
-  z-index: 10;
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.liquid-glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
-  z-index: 11;
-  pointer-events: none;
+.glare-sweep:hover::after {
+  left: 150%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track-left,
+  .marquee-track-right,
+  .footer-meteor {
+    animation: none;
+  }
 }
