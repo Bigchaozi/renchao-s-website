@@ -12,7 +12,6 @@ import {
   Brain,
   Check,
   Copy,
-  Download,
   Github,
   Layers,
   Mail,
@@ -36,7 +35,6 @@ interface ProjectItem {
   description: string;
   image: string;
   tags: [string, string];
-  downloadUrl: string;
   tiltDeg: number;
 }
 
@@ -49,7 +47,6 @@ const PROJECTS: ProjectItem[] = [
       '高端奢品寐 MINE 品牌官网，结合 Figma 与 Gemini 定调性并快速适配 H5；涵盖茶园管理系统门户页及德必智慧园区管理系统。',
     image: withBase('cover1-1.png'),
     tags: ['Responsive Design', 'Figma & Gemini'],
-    downloadUrl: withBase('web-portfolio.zip'),
     tiltDeg: -7,
   },
   {
@@ -60,7 +57,6 @@ const PROJECTS: ProjectItem[] = [
       '覆盖高速公路设备、电力、隧道与智慧运维数字化大屏；利用 GPT 生成 ASCII 低保真布局参考并结合 AIGC 探索视觉风格。',
     image: withBase('cover2.png'),
     tags: ['Big Data Visual', 'GPT & AIGC'],
-    downloadUrl: withBase('data-viz.zip'),
     tiltDeg: 5,
   },
   {
@@ -71,7 +67,6 @@ const PROJECTS: ProjectItem[] = [
       '农业电商平台惠农网（B to C）移动端 APP、桂林出行网与 MaaS 智慧出行移动端核心体验与产品架构设计。',
     image: withBase('cover3.png'),
     tags: ['App Design', 'Multi-platform'],
-    downloadUrl: withBase('app-portfolio.zip'),
     tiltDeg: -5,
   },
   {
@@ -82,7 +77,6 @@ const PROJECTS: ProjectItem[] = [
       '参与定制苏宁易购客户端 4.0 视觉基础规范并建立标准化组件库与设计模板，设计交付效率提升 30% 以上。',
     image: withBase('cover4.png'),
     tags: ['Design System', 'Component Lib'],
-    downloadUrl: withBase('design-system.zip'),
     tiltDeg: 6,
   },
 ];
@@ -452,7 +446,7 @@ export default function App() {
         </section>
 
         {/* 3. FEATURED WORK SHOWCASE (#080808) */}
-        <section id="works" className="bg-[#080808] pt-6 pb-32 sm:pb-36">
+        <section id="works" className="scroll-mt-24 bg-[#080808] pt-6 pb-32 sm:pb-36">
           <div className="shell">
             <div className="relative mx-auto max-w-[1120px]">
               {/* Main 16:9 Showcase Stage */}
@@ -481,28 +475,18 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Bottom Legibility Scrim + Case Info & Download */}
+                {/* Bottom Legibility Scrim + Case Info */}
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-5 pt-16 pb-12 sm:px-9 sm:pb-14">
-                  <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                    <div className="max-w-2xl">
-                      <p className="mb-1.5 text-xs font-semibold tracking-widest text-[#1677ff] uppercase">
-                        0{activeProject.id} / Selected Work
-                      </p>
-                      <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                        {activeProject.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/75 sm:text-sm">
-                        {activeProject.description}
-                      </p>
-                    </div>
-                    <a
-                      href={activeProject.downloadUrl}
-                      download
-                      className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-[#1677ff] hover:border-[#1677ff] hover:text-white md:self-auto"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>下载作品集 .zip</span>
-                    </a>
+                  <div className="max-w-2xl">
+                    <p className="mb-1.5 text-xs font-semibold tracking-widest text-[#1677ff] uppercase">
+                      0{activeProject.id} / Selected Work
+                    </p>
+                    <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                      {activeProject.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/75 sm:text-sm">
+                      {activeProject.description}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -603,7 +587,7 @@ export default function App() {
             {/* Part B: Practice 2-Column Split + Draggable Pills + Dark 3x2 Gallery */}
             <div
               id="practice"
-              className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16"
+              className="scroll-mt-24 grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16"
             >
               {/* Left Copy & Draggable Capability Pills */}
               <div>
@@ -622,7 +606,7 @@ export default function App() {
                 {/* Physics-feel Draggable Capability Pills */}
                 <div
                   ref={practiceConstraintRef}
-                  className="mt-8 flex flex-wrap gap-3 rounded-3xl border border-dashed border-[#d9dad6] bg-white/40 p-4"
+                  className="mt-8 flex flex-wrap gap-3.5 rounded-3xl border border-dashed border-[#d9dad6] bg-white/40 p-4"
                 >
                   {CAPABILITY_PILLS.map((pill) => (
                     <motion.div
@@ -789,7 +773,7 @@ export default function App() {
         {/* 6. CONTACT & FOOTER (#000000) */}
         <section
           id="contact"
-          className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-t border-white/10 bg-black pt-28 pb-10 text-[#f1f1ed]"
+          className="scroll-mt-24 relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-t border-white/10 bg-black pt-28 pb-10 text-[#f1f1ed]"
         >
           {/* Subtle vertical falling meteor streaks */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
