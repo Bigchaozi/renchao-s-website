@@ -168,9 +168,9 @@ export default function CommunityWaveSection() {
     <section
       ref={sectionRef}
       data-light-section="true"
-      className="relative h-[130svh] bg-[#ededeb] px-3 py-6 text-[#111211] sm:px-6 lg:h-[165svh] lg:py-0"
+      className="relative h-[130svh] bg-[#ededeb] py-6 text-[#111211] lg:h-[165svh] lg:py-0"
     >
-      <div className="sticky top-[28px] mx-auto flex h-[calc(100svh-56px)] min-h-[620px] max-w-[1440px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#f5f5f2] py-10 shadow-[0_26px_70px_rgba(0,0,0,0.08)] sm:rounded-[34px] sm:py-12">
+      <div className="sticky top-[28px] flex h-[calc(100svh-56px)] min-h-[620px] w-full flex-col justify-between overflow-hidden bg-[#f5f5f2] py-10 shadow-[0_26px_70px_rgba(0,0,0,0.08)] sm:py-12">
         {/* Top Sinusoidal Wave Row */}
         <div
           ref={topContainerRef}

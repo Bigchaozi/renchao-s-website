@@ -9,12 +9,12 @@ interface ContinuityStorySectionProps {
 }
 
 const STACK_OFFSETS = [
-  { x: -24, y: -8, rot: -3.0, scale: 0.54, opacity: 0.88 },
-  { x: -12, y: -4, rot: -1.6, scale: 0.59, opacity: 0.90 },
-  { x: -2, y: 0, rot: -0.2, scale: 0.64, opacity: 0.92 },
-  { x: 10, y: 2, rot: 1.2, scale: 0.68, opacity: 0.94 },
-  { x: 22, y: 4, rot: 2.2, scale: 0.72, opacity: 0.95 },
-  { x: 34, y: 6, rot: 2.9, scale: 0.76, opacity: 0.97 },
+  { x: -68, y: -10, rot: -5, scale: 0.76, opacity: 0.9 },
+  { x: -40, y: -6, rot: -3, scale: 0.82, opacity: 0.92 },
+  { x: -14, y: -2, rot: -1, scale: 0.88, opacity: 0.94 },
+  { x: 14, y: 2, rot: 1.5, scale: 0.93, opacity: 0.96 },
+  { x: 42, y: 6, rot: 3.5, scale: 0.98, opacity: 0.98 },
+  { x: 70, y: 10, rot: 6, scale: 1.04, opacity: 1 },
 ];
 
 const FANNED_ARC = [
@@ -207,7 +207,7 @@ export default function ContinuityStorySection({
     <section
       ref={sectionRef}
       data-light-section="true"
-      className="relative bg-[#ededeb] px-3 py-6 text-[#111211] sm:px-6 lg:h-[380svh] lg:py-0"
+      className="relative bg-[#ededeb] py-6 text-[#111211] lg:h-[380svh] lg:py-0"
     >
       {/* Unified #practice anchor: normal flow on mobile/tablet, scroll-progress 0.78 on desktop */}
       <div
@@ -216,17 +216,17 @@ export default function ContinuityStorySection({
         className="pointer-events-none lg:absolute lg:inset-x-0 lg:top-[57.5%] lg:h-px"
       />
 
-      {/* Sticky Light Stage (Desktop) */}
+      {/* Sticky Light Stage (Full-bleed width matching moenly.design) */}
       <div
         ref={stageRef}
-        className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[28px] bg-[#f5f5f2] px-5 py-16 shadow-[0_26px_70px_rgba(0,0,0,0.09)] sm:rounded-[34px] sm:px-10 lg:sticky lg:top-[28px] lg:flex lg:h-[calc(100svh-56px)] lg:items-center lg:px-[5%] lg:py-0"
+        className="relative w-full overflow-hidden bg-[#f5f5f2] py-16 shadow-[0_26px_70px_rgba(0,0,0,0.09)] lg:sticky lg:top-[28px] lg:flex lg:h-[calc(100svh-56px)] lg:items-center lg:py-0"
       >
         {/* Phase 1: Editorial Market Statement + Speech Pills */}
         <div
           ref={marketLayerRef}
           className="relative z-10 mb-16 text-center lg:pointer-events-none lg:absolute lg:inset-0 lg:mb-0 lg:flex lg:flex-col lg:items-center lg:justify-center"
         >
-          <div className="mb-6 flex items-center justify-center gap-10 sm:gap-28">
+          <div className="mx-auto mb-5 flex w-[min(1040px,100%-48px)] items-center justify-between px-[8%] sm:px-[14%]">
             <span className="inline-block -rotate-4 rounded-full bg-[#151615] px-4 py-2 text-sm font-medium text-white shadow-md">
               @Bigchaozi
             </span>
@@ -244,8 +244,8 @@ export default function ContinuityStorySection({
           </h2>
         </div>
 
-        {/* Phase 2: 2-Column Practice Split */}
-        <div className="relative z-10 grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-20">
+        {/* Phase 2: 2-Column Practice Split aligned to .shell */}
+        <div className="shell relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
           {/* Left Copy & 2D Physics Capability Pills */}
           <div ref={visionCopyRef} className="min-w-0">
             <div className="mb-6 flex h-9 w-9 items-center justify-center rounded-full border border-[#d9dad6] text-[#111211]">
