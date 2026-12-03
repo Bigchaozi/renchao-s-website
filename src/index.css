@@ -98,7 +98,7 @@
 
 @media (min-width: 1280px) {
   .portfolio-hero-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(520px, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(420px, 0.85fr);
   }
 }
 
@@ -501,32 +501,34 @@
   pointer-events: none;
 }
 
-/* Diagonal glare sweep on hover */
-.glare-sweep {
-  position: relative;
-  overflow: hidden;
-}
+/* Diagonal glare sweep on hover (in @layer components so Tailwind `absolute` always wins) */
+@layer components {
+  .glare-sweep {
+    position: relative;
+    overflow: hidden;
+  }
 
-.glare-sweep::after {
-  content: "";
-  position: absolute;
-  top: -40%;
-  left: -140%;
-  width: 70%;
-  height: 180%;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.38) 50%,
-    transparent 80%
-  );
-  transform: skewX(-18deg);
-  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
+  .glare-sweep::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -140%;
+    width: 70%;
+    height: 180%;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.38) 50%,
+      transparent 80%
+    );
+    transform: skewX(-18deg);
+    transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
 
-.glare-sweep:hover::after {
-  left: 150%;
+  .glare-sweep:hover::after {
+    left: 150%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

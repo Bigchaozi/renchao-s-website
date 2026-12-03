@@ -103,7 +103,7 @@ export default function CommunityWaveSection() {
         const rawX = (i * PITCH - time * 28) % totalTop;
         const x = (rawX < -PITCH ? rawX + totalTop : rawX) - PITCH;
         const normX = x / Math.max(1, topWidth);
-        const y = Math.sin(normX * Math.PI * 2.2 + time * 0.7) * 36;
+        const y = Math.sin(normX * Math.PI * 2.2 + time * 0.7) * 30;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       }
 
@@ -113,7 +113,7 @@ export default function CommunityWaveSection() {
         const rawX = (i * PITCH + time * 26) % totalBottom;
         const x = (rawX > totalBottom - PITCH ? rawX - totalBottom : rawX) - PITCH;
         const normX = x / Math.max(1, bottomWidth);
-        const y = Math.cos(normX * Math.PI * 2.2 - time * 0.65) * 36;
+        const y = Math.cos(normX * Math.PI * 2.2 - time * 0.65) * 30;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       }
 
@@ -174,7 +174,7 @@ export default function CommunityWaveSection() {
         {/* Top Sinusoidal Wave Row */}
         <div
           ref={topContainerRef}
-          className="relative h-[168px] w-full overflow-hidden py-6"
+          className="relative h-[204px] w-full overflow-hidden"
           aria-hidden="true"
         >
           {SETS_TOP.map((tile, idx) => (
@@ -183,7 +183,7 @@ export default function CommunityWaveSection() {
               ref={(node) => {
                 topRefs.current[idx] = node;
               }}
-              className="absolute top-9 left-0 h-[104px] w-[104px] overflow-hidden rounded-[24px] border-4 border-white shadow-[0_16px_40px_rgba(0,0,0,0.12)] will-change-transform sm:h-[112px] sm:w-[112px]"
+              className="absolute top-[46px] left-0 h-[104px] w-[104px] overflow-hidden rounded-[24px] border-4 border-white shadow-[0_16px_40px_rgba(0,0,0,0.12)] will-change-transform sm:h-[112px] sm:w-[112px]"
             >
               {renderTile(tile)}
             </div>
@@ -216,7 +216,7 @@ export default function CommunityWaveSection() {
         {/* Bottom Sinusoidal Wave Row */}
         <div
           ref={bottomContainerRef}
-          className="relative h-[168px] w-full overflow-hidden py-6"
+          className="relative h-[204px] w-full overflow-hidden"
           aria-hidden="true"
         >
           {SETS_BOTTOM.map((tile, idx) => (
@@ -225,7 +225,7 @@ export default function CommunityWaveSection() {
               ref={(node) => {
                 bottomRefs.current[idx] = node;
               }}
-              className="absolute top-9 left-0 h-[104px] w-[104px] overflow-hidden rounded-[24px] border-4 border-white shadow-[0_16px_40px_rgba(0,0,0,0.12)] will-change-transform sm:h-[112px] sm:w-[112px]"
+              className="absolute top-[46px] left-0 h-[104px] w-[104px] overflow-hidden rounded-[24px] border-4 border-white shadow-[0_16px_40px_rgba(0,0,0,0.12)] will-change-transform sm:h-[112px] sm:w-[112px]"
             >
               {renderTile(tile)}
             </div>

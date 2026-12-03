@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from 'react';
 import { Sparkles } from 'lucide-react';
 import { withBase } from '../data/portfolio';
 
@@ -31,8 +38,14 @@ export default function TimelineRulerSection() {
   const [birthdayMode, setBirthdayMode] = useState(false);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
-  const dragRef = useRef<{ active: boolean; startX: number; startAge: number }>({
+  const dragRef = useRef<{
+    active: boolean;
+    captured: boolean;
+    startX: number;
+    startAge: number;
+  }>({
     active: false,
+    captured: false,
     startX: 0,
     startAge: TARGET_AGE,
   });
@@ -108,13 +121,22 @@ export default function TimelineRulerSection() {
   }, []);
 
   const handleRulerPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = { active: true, startX: e.clientX, startAge: ageFloat };
+    dragRef.current = {
+      active: true,
+      captured: false,
+      startX: e.clientX,
+      startAge: ageFloat,
+    };
   };
 
   const handleRulerPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
+    if (!dragRef.current.captured && Math.abs(dx) > 4) {
+      dragRef.current.captured = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (!dragRef.current.captured) return;
     const nextAge = clamp(dragRef.current.startAge - dx / TICK_STEP_PX, MIN_AGE, MAX_AGE);
     setAgeFloat(nextAge);
     if (Math.round(nextAge) !== TARGET_AGE && birthdayMode) {
@@ -124,8 +146,26 @@ export default function TimelineRulerSection() {
 
   const handleRulerPointerUp = () => {
     if (!dragRef.current.active) return;
+    const wasDragging = dragRef.current.captured;
     dragRef.current.active = false;
-    setAgeFloat((prev) => Math.round(clamp(prev, MIN_AGE, MAX_AGE)));
+    dragRef.current.captured = false;
+    if (wasDragging) {
+      setAgeFloat((prev) => Math.round(clamp(prev, MIN_AGE, MAX_AGE)));
+    }
+  };
+
+  const handleRulerKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const next = clamp(roundedAge - 1, MIN_AGE, MAX_AGE);
+      setAgeFloat(next);
+      if (next !== TARGET_AGE && birthdayMode) setBirthdayMode(false);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = clamp(roundedAge + 1, MIN_AGE, MAX_AGE);
+      setAgeFloat(next);
+      if (next !== TARGET_AGE && birthdayMode) setBirthdayMode(false);
+    }
   };
 
   const handleWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
@@ -178,14 +218,16 @@ export default function TimelineRulerSection() {
               }`}
               style={{
                 opacity: isSilhouette ? 0.35 : 1,
-                filter: mode === 'mono' ? 'grayscale(100%)' : 'none',
               }}
             >
               <img
                 src={withBase('hero-card.jpg')}
                 alt="Renchao portrait timeline"
-                className="h-full w-full object-cover transition-transform duration-150 ease-out"
+                className={`h-full w-full object-cover transition-all duration-200 ease-out ${
+                  mode === 'mono' ? 'grayscale' : ''
+                }`}
                 style={{
+                  filter: mode === 'mono' ? 'grayscale(100%)' : 'none',
                   transform: `scale(1.08) translate3d(${parallax.x.toFixed(1)}px, ${parallax.y.toFixed(1)}px, 0)`,
                 }}
               />
@@ -235,6 +277,7 @@ export default function TimelineRulerSection() {
             onPointerUp={handleRulerPointerUp}
             onPointerCancel={handleRulerPointerUp}
             onWheel={handleWheel}
+            onKeyDown={handleRulerKeyDown}
             role="slider"
             aria-label="拖动时间刻度尺查看成长阶段"
             aria-valuemin={MIN_AGE}

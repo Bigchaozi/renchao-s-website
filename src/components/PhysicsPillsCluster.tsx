@@ -277,10 +277,10 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
             {pill.label}
           </div>
         ))}
-        <span className="pointer-events-none absolute right-4 bottom-3 text-[11px] text-[#8c8e8a]">
-          可拖拽扔动能力胶囊 · 点击右侧 AI Lab 体验智能体
-        </span>
       </div>
+      <p className="mt-2 hidden text-right text-[11px] text-[#8c8e8a] min-[721px]:block">
+        可拖拽扔动能力胶囊 · 点击右侧 AI Lab 体验智能体
+      </p>
 
       {/* Mobile clean pill flow fallback */}
       <div className="flex flex-wrap gap-2.5 min-[721px]:hidden">

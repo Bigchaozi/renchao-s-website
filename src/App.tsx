@@ -101,7 +101,7 @@ export default function App() {
                   </svg>
                 </div>
 
-                <h1 className="hero-headline-gradient text-[clamp(30px,3.6vw,52px)] leading-[1.1] font-extrabold tracking-tight">
+                <h1 className="hero-headline-gradient text-[clamp(28px,3.2vw,50px)] leading-[1.1] font-extrabold tracking-tight">
                   <span className="hero-title-line">Turning complex ideas</span>
                   <span className="hero-title-line">into clear experiences.</span>
                 </h1>
@@ -192,10 +192,10 @@ export default function App() {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
                     href="mailto:ellenrenchao31@gmail.com"
-                    className="group inline-flex max-w-full items-center gap-2.5 text-[clamp(20px,2.8vw,38px)] leading-[1.1] font-bold text-[#f1f1ed] transition-colors"
+                    className="group inline-flex max-w-full items-center gap-2.5 text-[clamp(18px,2.3vw,34px)] leading-[1.1] font-bold text-[#f1f1ed] transition-colors"
                   >
                     <Mail className="h-6 w-6 shrink-0 text-white/85 transition-transform group-hover:-translate-y-0.5 sm:h-8 sm:w-8" />
-                    <span className="relative break-all">
+                    <span className="relative sm:whitespace-nowrap">
                       ellenrenchao31@gmail.com
                       <span className="absolute right-0 -bottom-1 left-0 h-[2px] origin-left scale-x-0 bg-[#1677ff] transition-transform duration-300 group-hover:scale-x-100" />
                     </span>
