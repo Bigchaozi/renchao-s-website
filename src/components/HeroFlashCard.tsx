@@ -69,7 +69,7 @@ export default function HeroFlashCard() {
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative aspect-[3/4] w-[min(78vw,340px)] sm:w-[350px] lg:w-[min(29vw,400px)] rounded-[24px] select-none"
+        className="relative aspect-[3/4] w-[min(66vw,48svh,300px)] md:w-[min(34vw,48svh,380px)] lg:w-[min(30vw,50svh,430px)] rounded-[24px] select-none"
         style={{
           transformStyle: 'preserve-3d',
           transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,

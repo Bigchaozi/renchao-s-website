@@ -15,6 +15,7 @@
   --brand-gradient: linear-gradient(90deg, #1677ff 0%, #ffffff 100%);
   --font-primary: "Montserrat", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-hand: "Caveat", "Bradley Hand", "Segoe Script", cursive;
+  --back-to-top-rest-scale: 0.375;
 }
 
 @layer base {
@@ -31,7 +32,17 @@
     margin: 0;
     background-color: var(--bg-pure);
     color: var(--ink);
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+}
+
+@media (min-width: 721px) {
+  html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -39,14 +50,149 @@
   font-family: var(--font-hand);
 }
 
+/* Exact .shell responsive container geometry matching moenly.design */
 .shell {
-  width: min(1160px, calc(100% - 40px));
+  width: min(1440px, 100% - 96px);
   margin-inline: auto;
 }
 
 @media (min-width: 1280px) {
   .shell {
-    width: min(1200px, calc(100% - 160px));
+    width: calc(100% - 240px);
+    max-width: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .shell {
+    width: min(100% - 48px, 1440px);
+  }
+}
+
+@media (max-width: 720px) {
+  .shell {
+    width: calc(100% - 30px);
+  }
+  :root {
+    --back-to-top-rest-scale: 0.4444;
+  }
+}
+
+/* Hero Exact Grid & Positioning */
+.portfolio-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 720px;
+  overflow: hidden;
+  background-color: #000000;
+}
+
+.portfolio-hero-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr);
+  height: 100%;
+  padding-top: 96px;
+}
+
+@media (min-width: 1280px) {
+  .portfolio-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(520px, 1fr);
+  }
+}
+
+.portfolio-hero-copy {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+}
+
+.portfolio-eyes {
+  position: absolute;
+  top: 16%;
+  left: 4%;
+}
+
+.portfolio-hero-heading {
+  position: absolute;
+  top: 30%;
+  left: 4%;
+  width: min(650px, 100%);
+}
+
+.portfolio-hero-rule {
+  position: absolute;
+  top: 65%;
+  left: 4%;
+  width: min(240px, 44%);
+  height: 4px;
+  border-radius: 4px;
+  background: var(--brand-gradient);
+}
+
+.portfolio-hero-description {
+  position: absolute;
+  bottom: 56px;
+  left: 4%;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 36px;
+}
+
+@media (min-width: 1280px) {
+  .portfolio-eyes,
+  .portfolio-hero-heading,
+  .portfolio-hero-rule,
+  .portfolio-hero-description {
+    left: 0;
+  }
+}
+
+.hero-title-line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .portfolio-hero {
+    height: auto;
+    min-height: 920px;
+    padding-bottom: 56px;
+  }
+  .portfolio-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-top: 104px;
+  }
+  .portfolio-hero-copy {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 24px;
+  }
+  .portfolio-eyes,
+  .portfolio-hero-heading,
+  .portfolio-hero-rule,
+  .portfolio-hero-description {
+    position: static;
+    width: auto;
+  }
+  .portfolio-hero-rule {
+    width: min(220px, 50%);
+  }
+  .portfolio-hero-description {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-title-line {
+    white-space: normal;
   }
 }
 
@@ -58,10 +204,35 @@
 }
 
 .hero-role-gradient {
-  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.45) 100%);
+  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.42) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* Floor 2: Logo Wall Character & Marquee Motion */
+.story-logo-title-character {
+  display: inline-block;
+  transform-origin: bottom;
+  opacity: var(--r, 1);
+  filter: blur(calc((1 - var(--r, 1)) * 7px));
+  transform: translate3d(0, calc((1 - var(--r, 1)) * var(--ty, 0px)), 0)
+    scaleX(calc(0.7 + var(--r, 1) * 0.3))
+    scaleY(calc(0.34 + var(--r, 1) * 0.66));
+  will-change: transform, opacity, filter;
+}
+
+.story-logo-item {
+  opacity: var(--ir, 1);
+  filter: blur(calc((1 - var(--ir, 1)) * 7px));
+  transform: translate3d(
+      calc((1 - var(--ir, 1)) * -34px),
+      calc((1 - var(--ir, 1)) * var(--wy, 0px)),
+      0
+    )
+    scaleX(calc(0.16 + var(--ir, 1) * 0.84))
+    scaleY(calc(0.7 + var(--ir, 1) * 0.3));
+  will-change: transform, opacity, filter;
 }
 
 @keyframes marqueeLeft {
@@ -85,18 +256,170 @@
 .marquee-track-left {
   display: flex;
   width: max-content;
-  animation: marqueeLeft 32s linear infinite;
+  animation: marqueeLeft 31s linear infinite;
 }
 
 .marquee-track-right {
   display: flex;
   width: max-content;
-  animation: marqueeRight 36s linear infinite;
+  animation: marqueeRight 35s linear infinite;
+}
+
+@media (max-width: 720px) {
+  .marquee-track-left {
+    animation-duration: 23s;
+  }
+  .marquee-track-right {
+    animation-duration: 26s;
+  }
 }
 
 .marquee-wrap:hover .marquee-track-left,
 .marquee-wrap:hover .marquee-track-right {
   animation-play-state: paused;
+}
+
+/* Floor 3: Featured Reel Tabs Collapse -> Open Fan-Out */
+.featured-reel-tabs {
+  --thumb-size: 80px;
+  --thumb-slot: 20px;
+  --thumb-gap: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--thumb-gap);
+  transition: gap 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.featured-reel-tabs.is-open {
+  --thumb-slot: 80px;
+  --thumb-gap: 17px;
+}
+
+.featured-reel-tab-slot {
+  width: var(--thumb-slot);
+  flex: 0 0 var(--thumb-slot);
+  display: flex;
+  justify-content: center;
+  transition: width 0.4s cubic-bezier(0.34, 1.2, 0.64, 1),
+    flex-basis 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.featured-reel-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  flex: 0 0 var(--thumb-size);
+  border: 4px solid #ffffff;
+  border-radius: 20px;
+  transform: rotate(var(--thumb-angle, 0deg));
+  transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1),
+    box-shadow 0.3s ease;
+}
+
+.featured-reel-tabs.is-open .featured-reel-thumb {
+  transform: rotate(0deg);
+}
+
+.featured-reel-tabs.is-open .featured-reel-thumb:hover {
+  transform: translateY(-12px) rotate(-2deg) scale(0.92);
+}
+
+.featured-reel-more {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  flex: 0 0 var(--thumb-size);
+  border: 4px solid #ffffff;
+  border-radius: 20px;
+  transform: rotate(-10deg);
+  transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.featured-reel-tabs.is-open .featured-reel-more {
+  transform: rotate(0deg);
+}
+
+.featured-reel-tabs.is-open .featured-reel-more:hover {
+  transform: translateY(-8px);
+}
+
+@media (max-width: 720px) {
+  .featured-reel-tabs {
+    --thumb-size: 56px;
+    --thumb-slot: 14px;
+    --thumb-gap: 33px;
+  }
+  .featured-reel-tabs.is-open {
+    --thumb-slot: 56px;
+    --thumb-gap: 6px;
+  }
+  .featured-reel-thumb,
+  .featured-reel-more {
+    border-width: 3px;
+    border-radius: 15px;
+  }
+}
+
+/* Global Floating Back-to-Top Conic Rainbow Glass Ring */
+.back-to-top {
+  position: fixed;
+  right: max(28px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
+  z-index: 920;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(var(--back-to-top-rest-scale));
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease,
+    color 0.25s ease;
+  backdrop-filter: blur(12px);
+}
+
+.back-to-top.is-expanded {
+  transform: scale(1);
+}
+
+.back-to-top::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 218deg,
+    #4decff8a,
+    #0000 14%,
+    #ffffff9e 26%,
+    #0000 39%,
+    #426fff8f 57%,
+    #eb70ff6b 70%,
+    #f5ff7266 81%,
+    #0000 94%
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 calc(100% - 3px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 calc(100% - 3px)
+  );
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .back-to-top {
+    width: 54px;
+    height: 54px;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
 }
 
 /* Figma-style selection box + corner handles for Contact emphasis */
@@ -178,7 +501,7 @@
   pointer-events: none;
 }
 
-/* Diagonal glare sweep on hover for white-bordered project & tab cards */
+/* Diagonal glare sweep on hover */
 .glare-sweep {
   position: relative;
   overflow: hidden;
@@ -211,5 +534,11 @@
   .marquee-track-right,
   .footer-meteor {
     animation: none;
+  }
+  .story-logo-title-character,
+  .story-logo-item {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
   }
 }
