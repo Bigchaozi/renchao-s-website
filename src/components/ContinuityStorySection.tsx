@@ -104,8 +104,12 @@ export default function ContinuityStorySection({
         visionCopyRef.current.style.transform = `translate3d(0, ${((1 - copyT) * 72).toFixed(1)}px, 0)`;
       }
 
-      // Drop Matter-style physics pills once Phase 2 settles
-      setDropPills(progress >= 0.72);
+      // Trigger free-fall with hysteresis so scrolling back up & down replays cleanly
+      setDropPills((prev) => {
+        if (progress >= 0.66) return true;
+        if (progress < 0.5) return false;
+        return prev;
+      });
       setCardsInteractive(progress >= 0.66);
 
       // Morph 6 floating cards: Stack -> Fanned Arc -> Exact 3x2 Gallery Slots
