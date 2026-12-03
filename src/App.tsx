@@ -13,7 +13,6 @@ import LogoWallSection from './components/LogoWallSection';
 import FeaturedReelSection from './components/FeaturedReelSection';
 import ContinuityStorySection from './components/ContinuityStorySection';
 import CommunityWaveSection from './components/CommunityWaveSection';
-import TimelineRulerSection from './components/TimelineRulerSection';
 import PrismaticStar from './components/PrismaticStar';
 import AgentLabModal from './components/AgentLabModal';
 import { withBase } from './data/portfolio';
@@ -151,9 +150,6 @@ export default function App() {
 
         {/* 4B. COMMUNITY / CAPABILITY WAVE SCENE (165svh sticky + sine waves + blur reveal) */}
         <CommunityWaveSection />
-
-        {/* 4C. INTERACTIVE TIMELINE RULER (165svh sticky + Mono/Color + 95-tick ruler) */}
-        <TimelineRulerSection />
 
         {/* 5. CONTACT & FOOTER (#000000) */}
         <section

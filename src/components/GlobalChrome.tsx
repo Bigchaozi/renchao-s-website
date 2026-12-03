@@ -104,13 +104,6 @@ export default function GlobalChrome() {
               <span>Practice</span>
             </a>
             <a
-              href="#timeline"
-              className="hidden items-baseline gap-1 text-sm font-medium italic transition-opacity hover:opacity-75 sm:inline-flex"
-            >
-              <span className="text-xs not-italic opacity-55">「</span>
-              <span>Timeline</span>
-            </a>
-            <a
               href="#contact"
               className="inline-flex items-baseline gap-1 text-sm font-medium italic transition-opacity hover:opacity-75"
             >
