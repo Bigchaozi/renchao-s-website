@@ -1,4 +1,9 @@
-import { useEffect, useRef, type ElementType } from 'react';
+import {
+  useEffect,
+  useRef,
+  type ElementType,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 
 export interface LuminousTypeProps {
   text: string;
@@ -136,7 +141,7 @@ export default function LuminousType({
   const alignClass =
     align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+  const handlePointerMove = (e: ReactPointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     hoverRef.current = {
