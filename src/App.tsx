@@ -15,6 +15,7 @@ import ContinuityStorySection from './components/ContinuityStorySection';
 import CommunityWaveSection from './components/CommunityWaveSection';
 import PrismaticStar from './components/PrismaticStar';
 import AgentLabModal from './components/AgentLabModal';
+import LuminousType from './components/LuminousType';
 import { withBase } from './data/portfolio';
 
 export default function App() {
@@ -100,10 +101,13 @@ export default function App() {
                   </svg>
                 </div>
 
-                <h1 className="hero-headline-gradient text-[clamp(28px,3.2vw,50px)] leading-[1.1] font-extrabold tracking-tight">
-                  <span className="hero-title-line">Turning complex ideas</span>
-                  <span className="hero-title-line">into clear experiences.</span>
-                </h1>
+                <LuminousType
+                  as="h1"
+                  text="Turning complex ideas into clear experiences."
+                  tint="#0075ff"
+                  align="left"
+                  className="max-w-[510px] min-[1400px]:max-w-[580px] text-[clamp(28px,3.2vw,50px)] leading-[1.1] font-extrabold tracking-tight"
+                />
               </div>
 
               {/* Brand Gradient Rule */}
