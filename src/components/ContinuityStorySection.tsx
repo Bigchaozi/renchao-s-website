@@ -261,7 +261,7 @@ export default function ContinuityStorySection({
             </h2>
 
             <p className="mt-6 max-w-xl text-[15px] leading-[1.65] text-[#6f716e]">
-              深耕 UI/UX 与多端产品体验设计十余年，我将设计系统、复杂业务拆解与 AI 智能体工作流融合，既能把控商业级交付规范，也能通过 Vibe Coding 将灵感直出为可交互原型。
+              13 年 B/C 端产品体验与 Design System 沉淀（累计服务 500 万+ 用户、3,000+ 门店），将业务目标、AI 智能体工作流与 Vibe Coding 深度融合，推动设计从「执行导向」升级为「智能协同」与可运行交付。
             </p>
 
             <PhysicsPillsCluster dropActive={dropPills} />

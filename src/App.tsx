@@ -115,14 +115,14 @@ export default function App() {
 
               {/* Bottom Descriptor Row */}
               <div className="portfolio-hero-description">
-                <strong className="hero-role-gradient min-w-[132px] shrink-0 text-[18px] leading-[1.15] font-medium sm:text-[20px]">
-                  AI &amp; UI/UX
+                <strong className="hero-role-gradient min-w-[148px] shrink-0 text-[18px] leading-[1.18] font-medium sm:text-[20px]">
+                  AI Product
                   <br />
-                  Design
+                  Design &amp; Eng
                 </strong>
-                <span className="max-w-[460px] text-[15px] leading-[1.45] text-white/35 sm:text-[16px]">
-                  10+ years crafting digital products, design systems, and AI agent workflows into
-                  clear, working experiences.
+                <span className="max-w-[460px] text-[14px] leading-[1.5] text-white/45 sm:text-[15px]">
+                  13 years across B2B/B2C products (5M+ users, 3,000+ stores) — uniting Design
+                  Systems, AI agent workflows, and Vibe Coding from strategy to live delivery.
                 </span>
               </div>
             </div>
@@ -281,7 +281,7 @@ export default function App() {
           {/* Bottom Copyright Bar */}
           <footer className="shell relative z-10 mt-16 flex items-center justify-between pt-6 text-[10px] font-medium tracking-[0.08em] text-[#555753]">
             <span>Bigchaozi © 2026</span>
-            <span>Renchao · AI &amp; UI/UX Design</span>
+            <span>Renchao · AI Product Design &amp; Eng</span>
           </footer>
         </section>
       </main>
