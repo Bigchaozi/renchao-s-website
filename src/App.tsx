@@ -13,7 +13,6 @@ import LogoWallSection from './components/LogoWallSection';
 import FeaturedReelSection from './components/FeaturedReelSection';
 import ContinuityStorySection from './components/ContinuityStorySection';
 import CommunityWaveSection from './components/CommunityWaveSection';
-import PrismaticStar from './components/PrismaticStar';
 import AgentLabModal from './components/AgentLabModal';
 import LuminousType from './components/LuminousType';
 import { withBase } from './data/portfolio';
@@ -167,9 +166,9 @@ export default function App() {
             <span className="footer-meteor left-[78%]" style={{ animationDelay: '4.1s' }} />
           </div>
 
-          <div className="shell relative z-10 my-auto grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,520px)] lg:gap-[clamp(64px,7vw,128px)]">
-            {/* Left Copy & Email CTA */}
-            <div>
+          <div className="shell relative z-10 my-auto w-full">
+            {/* Contact Copy & Email CTA */}
+            <div className="max-w-3xl">
               <h2 className="leading-[1.02] tracking-tight">
                 <span className="block text-[clamp(36px,4vw,64px)] font-light text-[#f1f1ed]">
                   Let&apos;s talk—see
@@ -270,11 +269,6 @@ export default function App() {
                   </a>
                 </div>
               </div>
-            </div>
-
-            {/* Right Prismatic 8-point Diffraction Star */}
-            <div className="flex justify-center lg:justify-end">
-              <PrismaticStar />
             </div>
           </div>
 
