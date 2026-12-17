@@ -20,9 +20,9 @@ interface PillBody {
   stillFrames: number;
 }
 
-const START_X_BASE = [0, 48, 96, 144, 192, 240];
-const START_Y_BASE = [-32, -88, -36, -92, -32, -84];
-const START_ANGLES = [-0.28, -0.14, 0.12, -0.20, 0.18, 0.24];
+const START_X_BASE = [6, 54, 102, 150, 198, 246];
+const START_Y_BASE = [4, -36, -78, -120, -162, -204];
+const START_ANGLES = [-0.26, 0.18, -0.15, 0.22, -0.20, 0.16];
 const MAX_ANGLE = 0.36;
 const FLOOR_PAD = 10;
 const WALL_PAD = 8;
@@ -63,7 +63,7 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
   const resetBodiesForDrop = () => {
     const container = containerRef.current;
     const cw = container?.clientWidth || 520;
-    const scaleX = Math.max(0.75, (cw - 170) / 240);
+    const scaleX = Math.max(0.75, (cw - 170) / 246);
     dropStartTimeRef.current = performance.now();
 
     bodiesRef.current = CAPABILITY_PILLS.map((_, i) => {
@@ -80,12 +80,12 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
       return {
         x: startX,
         y: startY,
-        vx: ((i % 3) - 1) * 0.65 + (Math.random() - 0.5) * 0.4,
-        vy: 0.5 + (i % 2) * 0.45,
+        vx: ((i % 3) - 1) * 0.55 + (Math.random() - 0.5) * 0.35,
+        vy: 0.25 + (i % 2) * 0.25,
         w,
         h,
         angle,
-        va: (Math.random() - 0.5) * 0.012,
+        va: (Math.random() - 0.5) * 0.008,
         dragging: false,
         grounded: false,
         sleeping: false,
@@ -116,23 +116,24 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     resetBodiesForDrop();
 
     let rafId = 0;
+    let lastNow = performance.now();
 
-    const clampBodyToBounds = (b: PillBody, cw: number, ch: number) => {
+    const clampBodyToBounds = (b: PillBody, cw: number, ch: number, dtScale: number) => {
       b.angle = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, b.angle));
-      const { halfW, halfH } = getRotatedExtents(b.w, b.h, b.angle);
+      const { halfH } = getRotatedExtents(b.w, b.h, b.angle);
 
       const maxY = ch - FLOOR_PAD - halfH - b.h * 0.5;
       if (b.y >= maxY - 0.5) {
         b.y = maxY;
         b.grounded = true;
-        if (Math.abs(b.vy) > 1.2) {
-          b.vy = -b.vy * 0.16;
+        if (Math.abs(b.vy) > 1.3) {
+          b.vy = -b.vy * 0.30;
         } else {
           b.vy = 0;
         }
-        b.vx *= 0.82;
-        b.angle *= 0.76;
-        b.va *= 0.45;
+        b.vx *= Math.pow(0.84, dtScale);
+        b.angle *= Math.pow(0.78, dtScale);
+        b.va *= Math.pow(0.5, dtScale);
         if (Math.abs(b.angle) < 0.015) {
           b.angle = 0;
           b.va = 0;
@@ -146,12 +147,11 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
       const maxX = cw - WALL_PAD - clampedExt.halfW - b.w * 0.5;
       if (b.x < minX) {
         b.x = minX;
-        b.vx = Math.abs(b.vx) * 0.2;
+        b.vx = Math.abs(b.vx) * 0.25;
       } else if (b.x > maxX) {
         b.x = maxX;
-        b.vx = -Math.abs(b.vx) * 0.2;
+        b.vx = -Math.abs(b.vx) * 0.25;
       }
-      void halfW;
     };
 
     const writeBodyTransform = (index: number, b: PillBody) => {
@@ -162,15 +162,20 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     };
 
     const step = (now: number) => {
+      // Normalize physics timestep against 60Hz (16.6667ms) so 120Hz ProMotion drops at identical speed
+      const dtScale = Math.min(2, Math.max(0.25, (now - lastNow) / 16.6667));
+      lastNow = now;
+
       const cw = container.clientWidth || 520;
-      const ch = container.clientHeight || 260;
+      const ch = container.clientHeight || 280;
       const bodies = bodiesRef.current;
 
       if (activeRef.current) {
         const anyAwake = bodies.some((b) => !b.sleeping || b.dragging);
         if (anyAwake) {
-          const gravity = 0.64;
-          const damping = 0.982;
+          const gravity = 0.36;
+          const damping = Math.pow(0.986, dtScale);
+          const angularDamping = Math.pow(0.88, dtScale);
           const anyDragging = bodies.some((b) => b.dragging);
 
           for (let i = 0; i < bodies.length; i++) {
@@ -178,19 +183,19 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
             if (b.dragging || b.sleeping) continue;
 
             b.grounded = false;
-            b.vy += gravity;
+            b.vy += gravity * dtScale;
             b.vx *= damping;
             b.vy *= damping;
-            b.va *= 0.85;
+            b.va *= angularDamping;
 
-            b.x += b.vx;
-            b.y += b.vy;
-            b.angle += b.va;
+            b.x += b.vx * dtScale;
+            b.y += b.vy * dtScale;
+            b.angle += b.va * dtScale;
 
-            clampBodyToBounds(b, cw, ch);
+            clampBodyToBounds(b, cw, ch, dtScale);
           }
 
-          // Grounded-aware pairwise separation (push upper body up rather than shoving grounded body into floor)
+          // Grounded-aware pairwise separation
           for (let pass = 0; pass < 3; pass++) {
             for (let i = 0; i < bodies.length; i++) {
               for (let j = i + 1; j < bodies.length; j++) {
@@ -234,16 +239,15 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
                   } else {
                     const tiltTorque =
                       impactSpeed > 1.2
-                        ? Math.max(-0.01, Math.min(0.01, dx * 0.00018))
+                        ? Math.max(-0.012, Math.min(0.012, dx * 0.00022))
                         : 0;
 
                     if (dy >= 0) {
-                      // a is above b
                       if (!a.dragging && (b.grounded || b.dragging || b.sleeping)) {
                         a.y -= overlapY;
                         a.grounded = true;
-                        a.vy = Math.min(0, a.vy);
-                        a.vx *= 0.86;
+                        a.vy = impactSpeed > 1.5 ? -Math.abs(a.vy) * 0.22 : Math.min(0, a.vy);
+                        a.vx *= Math.pow(0.88, dtScale);
                         a.va -= tiltTorque;
                       } else if (!aStatic && !bStatic) {
                         const push = overlapY * 0.5;
@@ -254,12 +258,11 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
                         b.va += tiltTorque;
                       }
                     } else {
-                      // b is above a
                       if (!b.dragging && (a.grounded || a.dragging || a.sleeping)) {
                         b.y -= overlapY;
                         b.grounded = true;
-                        b.vy = Math.min(0, b.vy);
-                        b.vx *= 0.86;
+                        b.vy = impactSpeed > 1.5 ? -Math.abs(b.vy) * 0.22 : Math.min(0, b.vy);
+                        b.vx *= Math.pow(0.88, dtScale);
                         b.va += tiltTorque;
                       } else if (!aStatic && !bStatic) {
                         const push = overlapY * 0.5;
@@ -277,12 +280,12 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
 
             for (let i = 0; i < bodies.length; i++) {
               if (!bodies[i].dragging && !bodies[i].sleeping) {
-                clampBodyToBounds(bodies[i], cw, ch);
+                clampBodyToBounds(bodies[i], cw, ch, dtScale);
               }
             }
           }
 
-          // Micro-velocity deadzones & sleep settling (~1.8s max active time after drop/release)
+          // Deadzones & per-body sleep (only sleep once grounded so mid-air pills never freeze)
           const elapsed = now - dropStartTimeRef.current;
           for (let i = 0; i < bodies.length; i++) {
             const b = bodies[i];
@@ -300,12 +303,12 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
 
             const motion = Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.va) * 25;
             if (b.grounded && motion < 0.35) {
-              b.stillFrames += 1;
+              b.stillFrames += dtScale;
             } else {
               b.stillFrames = 0;
             }
 
-            if (b.stillFrames >= 15 || (!anyDragging && elapsed > 1800)) {
+            if (b.stillFrames >= 18 || (!anyDragging && b.grounded && elapsed > 3200)) {
               b.sleeping = true;
               b.vx = 0;
               b.vy = 0;
@@ -328,10 +331,10 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
 
     const onResize = () => {
       const cw = container.clientWidth || 520;
-      const ch = container.clientHeight || 260;
+      const ch = container.clientHeight || 280;
       wakeAllBodies();
       bodiesRef.current.forEach((b, idx) => {
-        clampBodyToBounds(b, cw, ch);
+        clampBodyToBounds(b, cw, ch, 1);
         writeBodyTransform(idx, b);
       });
     };
@@ -400,11 +403,11 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
   };
 
   return (
-    <div className="mt-8">
+    <div className="mt-7">
       {/* Transparent borderless physics cluster matching moenly.design */}
       <div
         ref={containerRef}
-        className="relative hidden h-[260px] w-full overflow-hidden min-[721px]:block"
+        className="relative hidden h-[280px] w-full overflow-hidden min-[721px]:block"
       >
         {CAPABILITY_PILLS.map((pill, idx) => (
           <div

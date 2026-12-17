@@ -91,8 +91,8 @@ export default function ContinuityStorySection({
       }
 
       // Phase 2 Vision left copy & right dark panel reveal
-      const frameT = easeInOutCubic(clamp01((progress - 0.54) / 0.17));
-      const copyT = easeInOutCubic(clamp01((progress - 0.62) / 0.18));
+      const frameT = easeInOutCubic(clamp01((progress - 0.52) / 0.16));
+      const copyT = easeInOutCubic(clamp01((progress - 0.56) / 0.16));
 
       if (galleryPanelRef.current) {
         galleryPanelRef.current.style.opacity = frameT.toFixed(4);
@@ -104,10 +104,10 @@ export default function ContinuityStorySection({
         visionCopyRef.current.style.transform = `translate3d(0, ${((1 - copyT) * 72).toFixed(1)}px, 0)`;
       }
 
-      // Trigger free-fall with hysteresis so scrolling back up & down replays cleanly
+      // Trigger free-fall only after left column is clearly visible; replay on scroll up & down
       setDropPills((prev) => {
-        if (progress >= 0.66) return true;
-        if (progress < 0.5) return false;
+        if (progress >= 0.72) return true;
+        if (progress < 0.56) return false;
         return prev;
       });
       setCardsInteractive(progress >= 0.66);
