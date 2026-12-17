@@ -17,9 +17,21 @@ interface PillBody {
   dragging: boolean;
 }
 
-const START_X_BASE = [0, 42, 84, 126, 168, 210];
-const START_Y_BASE = [-24, -78, -24, -78, -24, -78];
-const START_ANGLES = [-0.39, -0.18, 0.14, -0.26, 0.22, 0.26];
+const START_X_BASE = [0, 48, 96, 144, 192, 240];
+const START_Y_BASE = [-32, -88, -36, -92, -32, -84];
+const START_ANGLES = [-0.28, -0.14, 0.12, -0.20, 0.18, 0.24];
+const MAX_ANGLE = 0.36;
+const FLOOR_PAD = 10;
+const WALL_PAD = 8;
+
+function getRotatedExtents(w: number, h: number, angle: number) {
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  return {
+    halfW: (w * cos + h * sin) * 0.5,
+    halfH: (w * sin + h * cos) * 0.5,
+  };
+}
 
 export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -38,30 +50,33 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
   const resetBodiesForDrop = () => {
     const container = containerRef.current;
     const cw = container?.clientWidth || 520;
-    const scaleX = Math.max(0.8, (cw - 170) / 210);
+    const scaleX = Math.max(0.75, (cw - 170) / 240);
 
     bodiesRef.current = CAPABILITY_PILLS.map((_, i) => {
       const el = pillRefs.current[i];
       const w = el?.offsetWidth || 142;
       const h = el?.offsetHeight || 52;
-      const startX = Math.min(cw - w - 6, Math.max(4, START_X_BASE[i] * scaleX));
+      const angle = START_ANGLES[i] ?? 0;
+      const { halfW } = getRotatedExtents(w, h, angle);
+      const minX = WALL_PAD + halfW - w * 0.5;
+      const maxX = cw - WALL_PAD - halfW - w * 0.5;
+      const startX = Math.min(maxX, Math.max(minX, START_X_BASE[i] * scaleX));
       const startY = START_Y_BASE[i];
 
       return {
         x: startX,
         y: startY,
-        vx: ((i % 3) - 1) * 0.75 + (Math.random() - 0.5) * 0.6,
-        vy: 0.4 + (i % 2) * 0.5,
+        vx: ((i % 3) - 1) * 0.65 + (Math.random() - 0.5) * 0.4,
+        vy: 0.5 + (i % 2) * 0.45,
         w,
         h,
-        angle: START_ANGLES[i] ?? 0,
-        va: (Math.random() - 0.5) * 0.015,
+        angle,
+        va: (Math.random() - 0.5) * 0.012,
         dragging: false,
       };
     });
   };
 
-  // Trigger or reset free-fall whenever dropActive transitions
   useEffect(() => {
     if (dropActive && !activeRef.current) {
       activeRef.current = true;
@@ -85,15 +100,47 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
 
     let rafId = 0;
 
+    const clampBodyToBounds = (b: PillBody, cw: number, ch: number) => {
+      b.angle = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, b.angle));
+      const { halfW, halfH } = getRotatedExtents(b.w, b.h, b.angle);
+
+      const maxY = ch - FLOOR_PAD - halfH - b.h * 0.5;
+      if (b.y > maxY) {
+        b.y = maxY;
+        if (Math.abs(b.vy) > 1.2) {
+          b.vy = -b.vy * 0.18;
+        } else {
+          b.vy = 0;
+        }
+        b.vx *= 0.84;
+        // Righting torque along the floor so bottom-row pills settle flat
+        b.angle *= 0.78;
+        b.va *= 0.5;
+        if (Math.abs(b.angle) < 0.015) {
+          b.angle = 0;
+          b.va = 0;
+        }
+      }
+
+      const minX = WALL_PAD + halfW - b.w * 0.5;
+      const maxX = cw - WALL_PAD - halfW - b.w * 0.5;
+      if (b.x < minX) {
+        b.x = minX;
+        b.vx = Math.abs(b.vx) * 0.2;
+      } else if (b.x > maxX) {
+        b.x = maxX;
+        b.vx = -Math.abs(b.vx) * 0.2;
+      }
+    };
+
     const step = () => {
       const cw = container.clientWidth || 520;
       const ch = container.clientHeight || 260;
       const bodies = bodiesRef.current;
 
       if (activeRef.current) {
-        const gravity = 0.62;
-        const damping = 0.988;
-        const bounce = 0.18;
+        const gravity = 0.64;
+        const damping = 0.986;
 
         for (let i = 0; i < bodies.length; i++) {
           const b = bodies[i];
@@ -102,49 +149,33 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
           b.vy += gravity;
           b.vx *= damping;
           b.vy *= damping;
-          b.va *= 0.9;
+          b.va *= 0.88;
 
           b.x += b.vx;
           b.y += b.vy;
-          b.angle = Math.max(-0.52, Math.min(0.52, b.angle + b.va));
+          b.angle += b.va;
 
-          // Floor
-          if (b.y + b.h > ch - 2) {
-            b.y = ch - 2 - b.h;
-            if (Math.abs(b.vy) > 1.4) {
-              b.vy = -b.vy * bounce;
-            } else {
-              b.vy = 0;
-            }
-            b.vx *= 0.86;
-            b.angle *= 0.96;
-          }
-
-          // Walls
-          if (b.x < 2) {
-            b.x = 2;
-            b.vx = Math.abs(b.vx) * bounce;
-          } else if (b.x + b.w > cw - 2) {
-            b.x = cw - 2 - b.w;
-            b.vx = -Math.abs(b.vx) * bounce;
-          }
+          clampBodyToBounds(b, cw, ch);
         }
 
-        // Pairwise rigid-body separation with organic angular tilt
+        // Pairwise rotated-extent separation (3 passes for clean stacking)
         for (let pass = 0; pass < 3; pass++) {
           for (let i = 0; i < bodies.length; i++) {
             for (let j = i + 1; j < bodies.length; j++) {
               const a = bodies[i];
               const b = bodies[j];
-              const ax = a.x + a.w / 2;
-              const ay = a.y + a.h / 2;
-              const bx = b.x + b.w / 2;
-              const by = b.y + b.h / 2;
+              const extA = getRotatedExtents(a.w, a.h, a.angle);
+              const extB = getRotatedExtents(b.w, b.h, b.angle);
+
+              const ax = a.x + a.w * 0.5;
+              const ay = a.y + a.h * 0.5;
+              const bx = b.x + b.w * 0.5;
+              const by = b.y + b.h * 0.5;
 
               const dx = bx - ax;
               const dy = by - ay;
-              const overlapX = (a.w + b.w) / 2 + 4 - Math.abs(dx);
-              const overlapY = (a.h + b.h) / 2 + 2 - Math.abs(dy);
+              const overlapX = extA.halfW + extB.halfW + 6 - Math.abs(dx);
+              const overlapY = extA.halfH + extB.halfH + 4 - Math.abs(dy);
 
               if (overlapX > 0 && overlapY > 0) {
                 if (overlapX < overlapY) {
@@ -152,30 +183,35 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
                   const sign = dx >= 0 ? 1 : -1;
                   if (!a.dragging) {
                     a.x -= sign * push;
-                    a.vx -= sign * 0.3;
-                    a.va -= sign * 0.004;
+                    a.vx -= sign * 0.25;
                   }
                   if (!b.dragging) {
                     b.x += sign * push;
-                    b.vx += sign * 0.3;
-                    b.va += sign * 0.004;
+                    b.vx += sign * 0.25;
                   }
                 } else {
                   const push = overlapY * 0.5;
                   const sign = dy >= 0 ? 1 : -1;
-                  const tiltTorque = Math.max(-0.015, Math.min(0.015, dx * 0.00025));
+                  const tiltTorque = Math.max(-0.012, Math.min(0.012, dx * 0.0002));
                   if (!a.dragging) {
                     a.y -= sign * push;
-                    if (sign > 0 && a.vy > 0) a.vy *= 0.25;
+                    if (sign > 0 && a.vy > 0) a.vy *= 0.2;
                     a.va -= tiltTorque;
                   }
                   if (!b.dragging) {
                     b.y += sign * push;
-                    if (sign < 0 && b.vy > 0) b.vy *= 0.25;
+                    if (sign < 0 && b.vy > 0) b.vy *= 0.2;
                     b.va += tiltTorque;
                   }
                 }
               }
+            }
+          }
+
+          // Re-clamp every body after pairwise push so rotated corners never cross bounds
+          for (let i = 0; i < bodies.length; i++) {
+            if (!bodies[i].dragging) {
+              clampBodyToBounds(bodies[i], cw, ch);
             }
           }
         }
@@ -197,10 +233,7 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     const onResize = () => {
       const cw = container.clientWidth || 520;
       const ch = container.clientHeight || 260;
-      bodiesRef.current.forEach((b) => {
-        b.x = Math.min(cw - b.w - 4, Math.max(4, b.x));
-        b.y = Math.min(ch - b.h - 2, b.y);
-      });
+      bodiesRef.current.forEach((b) => clampBodyToBounds(b, cw, ch));
     };
 
     window.addEventListener('resize', onResize);
@@ -241,15 +274,18 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     const rect = container.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
+    const { halfW, halfH } = getRotatedExtents(body.w, body.h, body.angle);
 
-    const nextX = Math.min(rect.width - body.w - 2, Math.max(2, px - drag.offsetX));
-    const nextY = Math.min(rect.height - body.h - 2, Math.max(2, py - drag.offsetY));
+    const minX = WALL_PAD + halfW - body.w * 0.5;
+    const maxX = rect.width - WALL_PAD - halfW - body.w * 0.5;
+    const minY = WALL_PAD + halfH - body.h * 0.5;
+    const maxY = rect.height - FLOOR_PAD - halfH - body.h * 0.5;
 
     body.vx = (px - drag.lastX) * 0.65;
     body.vy = (py - drag.lastY) * 0.65;
-    body.va = Math.max(-0.08, Math.min(0.08, body.vx * 0.008));
-    body.x = nextX;
-    body.y = nextY;
+    body.va = Math.max(-0.07, Math.min(0.07, body.vx * 0.006));
+    body.x = Math.min(maxX, Math.max(minX, px - drag.offsetX));
+    body.y = Math.min(maxY, Math.max(minY, py - drag.offsetY));
 
     drag.lastX = px;
     drag.lastY = py;
@@ -262,7 +298,7 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
   };
 
   return (
-    <div className="mt-9">
+    <div className="mt-8">
       {/* Transparent borderless physics cluster matching moenly.design */}
       <div
         ref={containerRef}

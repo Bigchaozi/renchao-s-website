@@ -18,12 +18,12 @@ const STACK_OFFSETS = [
 ];
 
 const FANNED_ARC = [
-  { xFrac: -0.31, y: -146, rot: -5, scale: 0.96 },
-  { xFrac: -0.19, y: -88, rot: -3, scale: 1.0 },
-  { xFrac: -0.07, y: -30, rot: -1, scale: 1.04 },
-  { xFrac: 0.06, y: 28, rot: 2, scale: 1.07 },
-  { xFrac: 0.19, y: 88, rot: 4, scale: 1.09 },
-  { xFrac: 0.31, y: 148, rot: 7, scale: 1.12 },
+  { xFrac: -0.30, y: -130, rot: -5, scale: 0.94 },
+  { xFrac: -0.18, y: -78, rot: -3, scale: 0.98 },
+  { xFrac: -0.06, y: -26, rot: -1, scale: 1.02 },
+  { xFrac: 0.06, y: 26, rot: 2, scale: 1.05 },
+  { xFrac: 0.18, y: 78, rot: 4, scale: 1.07 },
+  { xFrac: 0.30, y: 130, rot: 7, scale: 1.10 },
 ];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -73,7 +73,7 @@ export default function ContinuityStorySection({
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const maxTravel = Math.max(1, section.offsetHeight - vh);
-      const scrolled = Math.max(0, 28 - rect.top);
+      const scrolled = Math.max(0, -rect.top);
       const progress = clamp01(scrolled / maxTravel);
 
       // Phase 1 entry & exit
@@ -211,7 +211,7 @@ export default function ContinuityStorySection({
     <section
       ref={sectionRef}
       data-light-section="true"
-      className="relative bg-[#ededeb] py-6 text-[#111211] lg:h-[380svh] lg:py-0"
+      className="relative bg-[#f5f5f2] py-6 text-[#111211] lg:h-[380svh] lg:py-0"
     >
       {/* Unified #practice anchor: normal flow on mobile/tablet, scroll-progress 0.78 on desktop */}
       <div
@@ -220,10 +220,10 @@ export default function ContinuityStorySection({
         className="pointer-events-none lg:absolute lg:inset-x-0 lg:top-[57.5%] lg:h-px"
       />
 
-      {/* Sticky Light Stage (Full-bleed width matching moenly.design) */}
+      {/* Sticky Light Stage (Full-bleed continuous #f5f5f2 stage matching reference video) */}
       <div
         ref={stageRef}
-        className="relative w-full overflow-hidden bg-[#f5f5f2] py-16 shadow-[0_26px_70px_rgba(0,0,0,0.09)] lg:sticky lg:top-[28px] lg:flex lg:h-[calc(100svh-56px)] lg:items-center lg:py-0"
+        className="relative w-full overflow-hidden bg-[#f5f5f2] py-16 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:items-center lg:py-0"
       >
         {/* Phase 1: Editorial Market Statement + Speech Pills */}
         <div
@@ -248,39 +248,58 @@ export default function ContinuityStorySection({
           </h2>
         </div>
 
-        {/* Phase 2: 2-Column Practice Split aligned to .shell */}
-        <div className="shell relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+        {/* Phase 2: Bounded 2-Column Practice Split aligned strictly inside .shell */}
+        <div className="shell relative z-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(46vw,540px))] lg:gap-12 xl:gap-16">
           {/* Left Copy & 2D Physics Capability Pills */}
           <div ref={visionCopyRef} className="min-w-0">
             <div className="mb-6 flex h-9 w-9 items-center justify-center rounded-full border border-[#d9dad6] text-[#111211]">
               <FourPointStar className="h-4 w-4" />
             </div>
 
-            <h2 className="text-[clamp(32px,4vw,56px)] leading-[1.02] font-medium tracking-tight text-[#111211]">
+            <h2 className="text-[clamp(30px,3.6vw,54px)] leading-[1.04] font-medium tracking-tight text-[#111211]">
               My practice lives between products, systems and AI.
             </h2>
 
-            <p className="mt-6 max-w-xl text-[15px] leading-[1.65] text-[#6f716e]">
+            <p className="mt-5 max-w-xl text-[14px] leading-[1.65] text-[#6f716e] sm:text-[15px]">
               13 年 B/C 端产品体验与 Design System 沉淀（累计服务 500 万+ 用户、3,000+ 门店），将业务目标、AI 智能体工作流与 Vibe Coding 深度融合，推动设计从「执行导向」升级为「智能协同」与可运行交付。
             </p>
 
             <PhysicsPillsCluster dropActive={dropPills} />
           </div>
 
-          {/* Right Dark #171817 Panel (Desktop hosts morph slot placeholders; Mobile renders interactive cards directly) */}
-          <div
-            ref={galleryPanelRef}
-            className="mx-auto w-full max-w-[610px] rounded-[28px] bg-[#171817] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.2)] sm:p-[18px]"
-          >
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-[18px]">
-              {cards.map((item, idx) => (
-                <div
-                  key={item.id}
-                  ref={(node) => {
-                    slotRefs.current[idx] = node;
-                  }}
-                  className="aspect-[3/4] w-full lg:w-[clamp(140px,13vw,186px)]"
-                >
+          {/* Right Bounded Selected Work / Bigchaozi Lab 3x2 Panel */}
+          <div ref={galleryPanelRef} className="w-full max-w-[540px] justify-self-center lg:justify-self-end">
+            {/* Light top bar matching reference video */}
+            <div className="mb-2.5 flex items-center justify-between px-1">
+              <span className="text-xs font-semibold tracking-tight text-[#111211] sm:text-sm">
+                Selected Work
+              </span>
+              <button
+                type="button"
+                onClick={() => document.getElementById('works')?.scrollIntoView({ behavior: 'smooth' })}
+                className="rounded-full border border-[#d9dad6] bg-white px-3 py-1 text-[11px] font-medium text-[#111211] transition hover:border-[#111211]"
+              >
+                View all
+              </button>
+            </div>
+
+            <div className="w-full rounded-[26px] bg-[#171817] p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.2)] sm:p-4">
+              <div className="mb-3 flex items-center justify-between px-1">
+                <span className="text-sm font-semibold tracking-tight text-white/95">
+                  Bigchaozi Lab
+                </span>
+                <span className="text-[11px] text-white/45">6 Works &amp; Agents</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
+                {cards.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    ref={(node) => {
+                      slotRefs.current[idx] = node;
+                    }}
+                    className="aspect-[3/4] w-full"
+                  >
                   {/* Mobile / Tablet direct card (hidden on desktop where floating morph card overlays exact rect) */}
                   <button
                     type="button"
@@ -330,6 +349,7 @@ export default function ContinuityStorySection({
                   </button>
                 </div>
               ))}
+              </div>
             </div>
           </div>
         </div>
