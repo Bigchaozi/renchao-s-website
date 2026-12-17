@@ -15,6 +15,9 @@ interface PillBody {
   angle: number;
   va: number;
   dragging: boolean;
+  grounded: boolean;
+  sleeping: boolean;
+  stillFrames: number;
 }
 
 const START_X_BASE = [0, 48, 96, 144, 192, 240];
@@ -39,6 +42,7 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
   const bodiesRef = useRef<PillBody[]>([]);
   const activeRef = useRef(false);
   const settledVisibleRef = useRef(false);
+  const dropStartTimeRef = useRef(0);
   const dragStateRef = useRef<{
     index: number;
     offsetX: number;
@@ -47,10 +51,20 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     lastY: number;
   } | null>(null);
 
+  const wakeAllBodies = () => {
+    dropStartTimeRef.current = performance.now();
+    bodiesRef.current.forEach((b) => {
+      b.sleeping = false;
+      b.grounded = false;
+      b.stillFrames = 0;
+    });
+  };
+
   const resetBodiesForDrop = () => {
     const container = containerRef.current;
     const cw = container?.clientWidth || 520;
     const scaleX = Math.max(0.75, (cw - 170) / 240);
+    dropStartTimeRef.current = performance.now();
 
     bodiesRef.current = CAPABILITY_PILLS.map((_, i) => {
       const el = pillRefs.current[i];
@@ -73,6 +87,9 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
         angle,
         va: (Math.random() - 0.5) * 0.012,
         dragging: false,
+        grounded: false,
+        sleeping: false,
+        stillFrames: 0,
       };
     });
   };
@@ -105,25 +122,28 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
       const { halfW, halfH } = getRotatedExtents(b.w, b.h, b.angle);
 
       const maxY = ch - FLOOR_PAD - halfH - b.h * 0.5;
-      if (b.y > maxY) {
+      if (b.y >= maxY - 0.5) {
         b.y = maxY;
+        b.grounded = true;
         if (Math.abs(b.vy) > 1.2) {
-          b.vy = -b.vy * 0.18;
+          b.vy = -b.vy * 0.16;
         } else {
           b.vy = 0;
         }
-        b.vx *= 0.84;
-        // Righting torque along the floor so bottom-row pills settle flat
-        b.angle *= 0.78;
-        b.va *= 0.5;
+        b.vx *= 0.82;
+        b.angle *= 0.76;
+        b.va *= 0.45;
         if (Math.abs(b.angle) < 0.015) {
           b.angle = 0;
           b.va = 0;
+          const flatExt = getRotatedExtents(b.w, b.h, 0);
+          b.y = ch - FLOOR_PAD - flatExt.halfH - b.h * 0.5;
         }
       }
 
-      const minX = WALL_PAD + halfW - b.w * 0.5;
-      const maxX = cw - WALL_PAD - halfW - b.w * 0.5;
+      const clampedExt = getRotatedExtents(b.w, b.h, b.angle);
+      const minX = WALL_PAD + clampedExt.halfW - b.w * 0.5;
+      const maxX = cw - WALL_PAD - clampedExt.halfW - b.w * 0.5;
       if (b.x < minX) {
         b.x = minX;
         b.vx = Math.abs(b.vx) * 0.2;
@@ -131,98 +151,174 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
         b.x = maxX;
         b.vx = -Math.abs(b.vx) * 0.2;
       }
+      void halfW;
     };
 
-    const step = () => {
+    const writeBodyTransform = (index: number, b: PillBody) => {
+      const el = pillRefs.current[index];
+      if (!el) return;
+      el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad)`;
+      el.style.opacity = settledVisibleRef.current ? '1' : '0';
+    };
+
+    const step = (now: number) => {
       const cw = container.clientWidth || 520;
       const ch = container.clientHeight || 260;
       const bodies = bodiesRef.current;
 
       if (activeRef.current) {
-        const gravity = 0.64;
-        const damping = 0.986;
+        const anyAwake = bodies.some((b) => !b.sleeping || b.dragging);
+        if (anyAwake) {
+          const gravity = 0.64;
+          const damping = 0.982;
+          const anyDragging = bodies.some((b) => b.dragging);
 
-        for (let i = 0; i < bodies.length; i++) {
-          const b = bodies[i];
-          if (b.dragging) continue;
-
-          b.vy += gravity;
-          b.vx *= damping;
-          b.vy *= damping;
-          b.va *= 0.88;
-
-          b.x += b.vx;
-          b.y += b.vy;
-          b.angle += b.va;
-
-          clampBodyToBounds(b, cw, ch);
-        }
-
-        // Pairwise rotated-extent separation (3 passes for clean stacking)
-        for (let pass = 0; pass < 3; pass++) {
           for (let i = 0; i < bodies.length; i++) {
-            for (let j = i + 1; j < bodies.length; j++) {
-              const a = bodies[i];
-              const b = bodies[j];
-              const extA = getRotatedExtents(a.w, a.h, a.angle);
-              const extB = getRotatedExtents(b.w, b.h, b.angle);
+            const b = bodies[i];
+            if (b.dragging || b.sleeping) continue;
 
-              const ax = a.x + a.w * 0.5;
-              const ay = a.y + a.h * 0.5;
-              const bx = b.x + b.w * 0.5;
-              const by = b.y + b.h * 0.5;
+            b.grounded = false;
+            b.vy += gravity;
+            b.vx *= damping;
+            b.vy *= damping;
+            b.va *= 0.85;
 
-              const dx = bx - ax;
-              const dy = by - ay;
-              const overlapX = extA.halfW + extB.halfW + 6 - Math.abs(dx);
-              const overlapY = extA.halfH + extB.halfH + 4 - Math.abs(dy);
+            b.x += b.vx;
+            b.y += b.vy;
+            b.angle += b.va;
 
-              if (overlapX > 0 && overlapY > 0) {
-                if (overlapX < overlapY) {
-                  const push = overlapX * 0.5;
-                  const sign = dx >= 0 ? 1 : -1;
-                  if (!a.dragging) {
-                    a.x -= sign * push;
-                    a.vx -= sign * 0.25;
-                  }
-                  if (!b.dragging) {
-                    b.x += sign * push;
-                    b.vx += sign * 0.25;
-                  }
-                } else {
-                  const push = overlapY * 0.5;
-                  const sign = dy >= 0 ? 1 : -1;
-                  const tiltTorque = Math.max(-0.012, Math.min(0.012, dx * 0.0002));
-                  if (!a.dragging) {
-                    a.y -= sign * push;
-                    if (sign > 0 && a.vy > 0) a.vy *= 0.2;
-                    a.va -= tiltTorque;
-                  }
-                  if (!b.dragging) {
-                    b.y += sign * push;
-                    if (sign < 0 && b.vy > 0) b.vy *= 0.2;
-                    b.va += tiltTorque;
+            clampBodyToBounds(b, cw, ch);
+          }
+
+          // Grounded-aware pairwise separation (push upper body up rather than shoving grounded body into floor)
+          for (let pass = 0; pass < 3; pass++) {
+            for (let i = 0; i < bodies.length; i++) {
+              for (let j = i + 1; j < bodies.length; j++) {
+                const a = bodies[i];
+                const b = bodies[j];
+                if (a.sleeping && b.sleeping) continue;
+
+                const extA = getRotatedExtents(a.w, a.h, a.angle);
+                const extB = getRotatedExtents(b.w, b.h, b.angle);
+
+                const ax = a.x + a.w * 0.5;
+                const ay = a.y + a.h * 0.5;
+                const bx = b.x + b.w * 0.5;
+                const by = b.y + b.h * 0.5;
+
+                const dx = bx - ax;
+                const dy = by - ay;
+                const overlapX = extA.halfW + extB.halfW + 6 - Math.abs(dx);
+                const overlapY = extA.halfH + extB.halfH + 4 - Math.abs(dy);
+
+                if (overlapX > 0 && overlapY > 0) {
+                  const impactSpeed = Math.abs(a.vy - b.vy);
+                  const aStatic = a.dragging || a.sleeping;
+                  const bStatic = b.dragging || b.sleeping;
+
+                  if (overlapX < overlapY) {
+                    const sign = dx >= 0 ? 1 : -1;
+                    if (aStatic && !bStatic) {
+                      b.x += sign * overlapX;
+                      b.vx += sign * 0.2;
+                    } else if (bStatic && !aStatic) {
+                      a.x -= sign * overlapX;
+                      a.vx -= sign * 0.2;
+                    } else if (!aStatic && !bStatic) {
+                      const push = overlapX * 0.5;
+                      a.x -= sign * push;
+                      b.x += sign * push;
+                      a.vx -= sign * 0.2;
+                      b.vx += sign * 0.2;
+                    }
+                  } else {
+                    const tiltTorque =
+                      impactSpeed > 1.2
+                        ? Math.max(-0.01, Math.min(0.01, dx * 0.00018))
+                        : 0;
+
+                    if (dy >= 0) {
+                      // a is above b
+                      if (!a.dragging && (b.grounded || b.dragging || b.sleeping)) {
+                        a.y -= overlapY;
+                        a.grounded = true;
+                        a.vy = Math.min(0, a.vy);
+                        a.vx *= 0.86;
+                        a.va -= tiltTorque;
+                      } else if (!aStatic && !bStatic) {
+                        const push = overlapY * 0.5;
+                        a.y -= push;
+                        b.y += push;
+                        a.vy = Math.min(0, a.vy);
+                        a.va -= tiltTorque;
+                        b.va += tiltTorque;
+                      }
+                    } else {
+                      // b is above a
+                      if (!b.dragging && (a.grounded || a.dragging || a.sleeping)) {
+                        b.y -= overlapY;
+                        b.grounded = true;
+                        b.vy = Math.min(0, b.vy);
+                        b.vx *= 0.86;
+                        b.va += tiltTorque;
+                      } else if (!aStatic && !bStatic) {
+                        const push = overlapY * 0.5;
+                        b.y -= push;
+                        a.y += push;
+                        b.vy = Math.min(0, b.vy);
+                        a.va -= tiltTorque;
+                        b.va += tiltTorque;
+                      }
+                    }
                   }
                 }
               }
             }
-          }
 
-          // Re-clamp every body after pairwise push so rotated corners never cross bounds
-          for (let i = 0; i < bodies.length; i++) {
-            if (!bodies[i].dragging) {
-              clampBodyToBounds(bodies[i], cw, ch);
+            for (let i = 0; i < bodies.length; i++) {
+              if (!bodies[i].dragging && !bodies[i].sleeping) {
+                clampBodyToBounds(bodies[i], cw, ch);
+              }
             }
           }
-        }
-      }
 
-      for (let i = 0; i < bodies.length; i++) {
-        const el = pillRefs.current[i];
-        const b = bodies[i];
-        if (!el || !b) continue;
-        el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad)`;
-        el.style.opacity = settledVisibleRef.current ? '1' : '0';
+          // Micro-velocity deadzones & sleep settling (~1.8s max active time after drop/release)
+          const elapsed = now - dropStartTimeRef.current;
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            if (b.dragging) {
+              writeBodyTransform(i, b);
+              continue;
+            }
+            if (b.sleeping) continue;
+
+            if (b.grounded) {
+              if (Math.abs(b.vx) < 0.08) b.vx = 0;
+              if (Math.abs(b.vy) < 0.15) b.vy = 0;
+              if (Math.abs(b.va) < 0.002) b.va = 0;
+            }
+
+            const motion = Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.va) * 25;
+            if (b.grounded && motion < 0.35) {
+              b.stillFrames += 1;
+            } else {
+              b.stillFrames = 0;
+            }
+
+            if (b.stillFrames >= 15 || (!anyDragging && elapsed > 1800)) {
+              b.sleeping = true;
+              b.vx = 0;
+              b.vy = 0;
+              b.va = 0;
+            }
+
+            writeBodyTransform(i, b);
+          }
+        }
+      } else {
+        for (let i = 0; i < bodies.length; i++) {
+          writeBodyTransform(i, bodies[i]);
+        }
       }
 
       rafId = requestAnimationFrame(step);
@@ -233,7 +329,11 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     const onResize = () => {
       const cw = container.clientWidth || 520;
       const ch = container.clientHeight || 260;
-      bodiesRef.current.forEach((b) => clampBodyToBounds(b, cw, ch));
+      wakeAllBodies();
+      bodiesRef.current.forEach((b, idx) => {
+        clampBodyToBounds(b, cw, ch);
+        writeBodyTransform(idx, b);
+      });
     };
 
     window.addEventListener('resize', onResize);
@@ -253,6 +353,7 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
 
+    wakeAllBodies();
     body.dragging = true;
     body.vx = 0;
     body.vy = 0;
@@ -295,6 +396,7 @@ export default function PhysicsPillsCluster({ dropActive }: PhysicsPillsClusterP
     const body = bodiesRef.current[index];
     if (body) body.dragging = false;
     dragStateRef.current = null;
+    wakeAllBodies();
   };
 
   return (
